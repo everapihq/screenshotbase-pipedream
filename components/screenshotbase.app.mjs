@@ -1,7 +1,6 @@
 export default {
   type: "app",
   app: "screenshotbase",
-  name: "Screenshotbase",
   propDefinitions: {},
   auth: {
     type: "custom",

@@ -13,20 +13,23 @@ Community contribution (Option B) for Pipedream Registry: app and a "Take Screen
 4. After merge, the components appear in the Pipedream marketplace.
 
 ## What this integration provides
-- App: `screenshotbase` with API key auth (sent via `apikey` header)
-- Actions (all wrap `GET /v1/take`):
+- Actions (wrap `GET /v1/take`):
   - `Take Screenshot` – basic screenshot
   - `Take PDF` – screenshot as PDF
   - `Take from HTML` – render from raw HTML
   - `Take Screenshot (Advanced)` – full set of parameters (format, quality, full_page, viewport)
 
 ### Parameters (Take Screenshot)
-- `url` (string, required): target website
-- `viewport_width` (integer, optional, default 1280)
-- `viewport_height` (integer, optional, default 800)
-- `full_page` (boolean 0/1, optional)
-- `format` (string, optional): `jpg`, `jpeg`, `png`, `gif`
-- `quality` (integer, optional): only for `jpg`/`jpeg`
+- Props (camelCase):
+  - `apiKey` (string, optional; or set env `SCREENSHOTBASE_API_KEY`)
+  - `baseUrl` (string, optional; default `https://api.screenshotbase.com`)
+  - `url` (string, default `https://example.com`)
+  - `width` (integer, default 1280)
+  - `height` (integer, default 800)
+  - `format` (string, default `png`, options: `png`, `jpeg`, `pdf`)
+  - `fullPage` (boolean, default `false`)
+
+  These map to Screenshotbase API query params: `viewport_width`, `viewport_height`, `full_page`, etc.
 
 ### Parameters (Take PDF)
 - `url` (string, required)
@@ -47,26 +50,7 @@ Community contribution (Option B) for Pipedream Registry: app and a "Take Screen
 - `viewport_width` / `viewport_height`
 
 ### How to test in a Pipedream workflow
-1) Create a workflow (e.g., HTTP trigger). Add a step: Code (Node.js) and paste:
-```js
-import { axios } from "@pipedream/platform";
-
-export default defineComponent({
-  props: {
-    api_key: { type: "string" },
-    url: { type: "string", default: "https://example.com" },
-  },
-  async run({ $ }) {
-    const res = await axios($, {
-      method: "GET",
-      url: "https://api.screenshotbase.com/v1/take",
-      headers: { apikey: this.api_key },
-      params: { url: this.url, viewport_width: 1280, viewport_height: 800, full_page: 1, format: "png" },
-    });
-    $.export("result", res);
-  },
-});
-```
+1) Create a workflow and add the `Take Screenshot` action. Set `apiKey` (or export `SCREENSHOTBASE_API_KEY`). Configure `url`, etc., or use defaults. Click Test.
 
 2) (Optional) Download bytes of the returned image URL:
 ```js
@@ -86,9 +70,8 @@ curl -G "https://api.screenshotbase.com/v1/take" \
 ```
 
 ### Notes for reviewers
-- Action uses axios from `@pipedream/platform` and calls `GET /v1/take` with query params to match docs.
-- Auth: API key in `apikey` header. Test call in app auth uses `/status`.
-- Output: JSON payload (includes a URL to the rendered asset).
+- Action uses native `fetch` and returns a JSON payload with the binary body as base64 and metadata.
+- Auth: API key in `apikey` header.
 
 ## Links
 - Website: https://screenshotbase.com
